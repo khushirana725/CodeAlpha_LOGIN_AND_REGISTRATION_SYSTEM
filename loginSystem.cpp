@@ -2,8 +2,9 @@
 #include <string>
 #include <fstream>
 #include <cstdio>
-
 using namespace std;
+
+//======================USER CLASS TO GET USERNAME AND PASSWORD FROM USER============================================
 
 class User{
     private:
@@ -20,6 +21,8 @@ class User{
         bool isDuplicate();
         void changePassword();
 };
+
+//------------------------------------------TO CHECK DUPLICATE USERNAME------------------------------------------------------------
 
 bool User::isDuplicate() {
     ifstream fin("users.txt");
@@ -40,8 +43,8 @@ bool User::isDuplicate() {
     return false;
 }
 
-void User::registerUser() {
-//==============Loop to check duplicate username and register new user============================
+void User::registerUser() {                       //NEW USER REGISTRATION-----------
+//------------------------------------Loop to check duplicate username and register new user----------------------------
     while(true) {
 
         cout << "ENTER THE USERNAME(4-22 CHARACTERS): ";
@@ -60,7 +63,7 @@ void User::registerUser() {
             break;
         }
     }
-//================Loop to check password length====================================================
+//--------------------------------------Loop to check password length-----------------------------------------------------
     while(true){
         cout << "ENTER THE PASSWORD(min 6 character): ";
         cin >> password;
@@ -73,12 +76,14 @@ void User::registerUser() {
         }
     }
 
-    ofstream fout("users.txt",ios::app);
+    ofstream fout("users.txt",ios::app);                  //FILE TO SAVE USER DATA----------------------
     fout<<username<<" "<<password<<endl;
     fout.close();
 
     cout<<"REGISTRATION SUCCESSFUL\n";
 }
+
+//----------------------------------------USER LOGIN--------------------------------------
 
 bool User::login(){
     string enteredUser;
@@ -99,7 +104,7 @@ bool User::login(){
     }
 
     while(fin>>u>>p){
-        if(u==enteredUser && p==enteredPass){
+        if(u==enteredUser && p==enteredPass){                         //CHECK IF THE USER EXIST------------------------------------------
 
             cout<<"LOGIN SUCCESSFUL\n";
             fin.close();
@@ -111,6 +116,8 @@ bool User::login(){
     cout<<"INVALID USERNAME OR PASSWORD\n";
     return false;
 }
+
+//-----------------------------------TO CHANGE PASSWORD FOR USERNAMES-------------------------------------------
 
 void User::changePassword(){
 
@@ -131,12 +138,14 @@ void User::changePassword(){
         return;
     }
 
-    ofstream fout("temp.txt");
+    ofstream fout("temp.txt");                               //TEMPORARY DATA RE-WRITING FILE
 
     string u,p;
     bool found = false;
 
     while(fin >> u >> p){
+
+//-----------------------------IF THE USER TRY TO SET THE OLD PASSWORD WHILE CHANGING PASSWORD IT'LL NOT BE POSSIBLE--------------------------------
 
         if(u == enteredUser && p == oldPswrd){
 
@@ -167,7 +176,7 @@ void User::changePassword(){
     if(found){
 
         remove("users.txt");
-        rename("temp.txt","users.txt");
+        rename("temp.txt","users.txt");                       
 
         cout<<"PASSWORD CHANGED SUCCESSFULLY\n";
     }
@@ -185,11 +194,27 @@ int main(){
     int choice;
 
     do{
-        cout<<"\n==================MENU=======================";
-        cout<<"\n1. REGISTER\n2. LOGIN\n3. CHANGE PASSWORD\n4.EXIT";
-        cout<<"\n==================MENU=======================\n";
-        cout<<"ENTER CHOICE:";
-        cin>>choice;
+        
+        int choice;
+
+        while (true) {
+            cout<<"\n==================MENU=======================";
+            cout<<"\n1. REGISTER\n2. LOGIN\n3. CHANGE PASSWORD\n4. EXIT";
+            cout<<"\n=============================================\n";
+            cout << "Enter your choice: ";
+            cin >> choice;
+            
+            if (cin.fail() || choice < 1 || choice > 4) {
+                cout << "Invalid choice. Please enter 1, 2, 3 or 4.\n";
+                
+                cin.clear();
+                cin.ignore(10000, '\n');
+            }
+            
+            else {
+                break;  // valid input
+            }
+        }
 
         switch(choice){
             case 1: u.registerUser();
@@ -197,7 +222,7 @@ int main(){
             case 2: {
                 bool success = false;
 
-                for(int i = 1; i <= 3; i++) {
+                for(int i = 1; i <= 3; i++) {                                //USER HAVE 3 ATTEMPTS TO LOGIN---------------------------
 
                     if(u.login()) {
                         success = true;
